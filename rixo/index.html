@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>RIXO London — ideas for what's next</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;600&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;width:100%;height:100%;background:#111;overflow:hidden;}
+
+/* Password gate */
+#gate{
+  position:fixed;inset:0;z-index:999;
+  background:#1F1C1D;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:24px;
+}
+#gate img{width:200px;opacity:.9;}
+#gate input{
+  background:transparent;border:1.5px solid rgba(253,252,247,.4);
+  color:#FDFCF7;padding:14px 20px;font-family:'DM Sans',Arial,sans-serif;
+  font-size:18px;width:280px;outline:none;letter-spacing:.05em;
+  border-radius:0;text-align:center;
+}
+#gate input::placeholder{color:rgba(253,252,247,.4);}
+#gate input:focus{border-color:rgba(253,252,247,.8);}
+#gate .err{color:#C9D6C2;font-size:16px;font-family:'DM Sans',Arial,sans-serif;min-height:20px;}
+
+/* Stage: fills the viewport, letterboxes the canvas */
+#stage{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+
+/* The 1920×1080 canvas; JS sets transform to scale it */
+#canvas{
+  width:1920px;height:1080px;
+  transform-origin:top left;
+  position:relative;overflow:hidden;
+}
+
+/* Each slide fills the canvas exactly */
+#canvas > section{
+  position:absolute;inset:0;width:1920px;height:1080px;
+  overflow:hidden;
+  display:none;
+}
+#canvas > section.active{display:flex;}
+
+/* Nav */
+#nav{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+  z-index:100;display:flex;align-items:center;gap:20px;
+  background:rgba(31,28,29,.72);backdrop-filter:blur(8px);
+  border-radius:40px;padding:10px 20px;
+  font-family:'DM Sans',Arial,sans-serif;color:#FDFCF7;font-size:16px;
+}
+#nav button{
+  background:none;border:none;color:#FDFCF7;cursor:pointer;
+  font-size:22px;line-height:1;padding:4px 8px;opacity:.7;
+}
+#nav button:hover{opacity:1;}
+#counter{min-width:60px;text-align:center;opacity:.7;}
+
+:root{--plum:#1F1C1D;--white:#FDFCF7;--beige:#F0ECE3;--green:#143619;--burgundy:#6A0600;--body:#4A4546;--rule:#D8D1C4;--soft:#E6E0D4;}
+section{padding:128px;background:var(--beige);color:var(--plum);font-family:'DM Sans',Arial,sans-serif;font-size:32px;display:flex;flex-direction:column;}
+section.beige{background:var(--beige);}
+section.green{background:var(--green);color:var(--white);}
+section.plum{background:var(--plum);color:var(--white);}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;margin:0;line-height:1.05;}
+h1{font-size:120px;}
+h2{font-size:72px;max-width:1600px;}
+h3{font-size:44px;line-height:1.1;}
+p{margin:0;font-size:32px;line-height:1.35;color:var(--body);}
+.green p,.plum p{color:#E4E0D6;}
+.eyebrow{font-size:24px;letter-spacing:0.12em;text-transform:uppercase;color:var(--green);font-weight:600;margin-bottom:28px;}
+.green .eyebrow,.plum .eyebrow{color:#C9D6C2;}
+.green h2,.plum h2,.green h1,.plum h1{color:var(--white);}
+.small{font-size:24px;}
+.grow{flex:1;}
+.row{display:flex;gap:40px;margin-top:56px;}
+.card{flex:1;background:var(--white);border:2px solid var(--rule);border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:16px;}
+.card .num{font-family:'Cormorant Garamond',Georgia,serif;font-size:72px;font-weight:600;color:var(--green);line-height:1;}
+.card .lab{font-size:24px;color:var(--body);line-height:1.35;}
+.card h3{color:var(--plum);}
+.card .body{font-size:24px;line-height:1.4;color:var(--body);}
+.tag{font-size:24px;color:var(--burgundy);font-weight:600;}
+.source{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--body);}
+.list{margin:40px 0 0 0;padding:0 0 0 36px;}
+.list li{font-size:32px;line-height:1.4;color:var(--body);margin-bottom:18px;}
+.list b{color:var(--plum);}
+table{border-collapse:collapse;margin-top:40px;width:1664px;}
+th,td{font-size:24px;text-align:left;padding:14px 18px;border-bottom:2px solid var(--rule);vertical-align:top;line-height:1.35;}
+th{color:var(--green);font-weight:600;}
+td{color:var(--plum);}
+td.us{background:#E3EADF;}
+section:not(.green):not(.plum) table{background:var(--white);}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;margin-top:40px;flex:1;border:2px solid var(--rule);border-radius:16px;}
+.q{padding:28px 36px;display:flex;flex-direction:column;gap:10px;}
+.q.hot{background:#E3EADF;border-radius:14px 0 0 0;}
+.q.b{border-left:2px solid var(--rule);}
+.q.t{border-top:2px solid var(--rule);}
+.q h3{font-size:36px;}
+.q.hot h3{color:var(--green);}
+.q p{font-size:24px;line-height:1.35;color:var(--plum);}
+.axis{font-size:24px;color:var(--body);margin-top:16px;}
+.by{font-size:32px;color:#E4E0D6;margin-top:36px;}
+.logo{width:360px;height:72px;}
+.statement h2{font-size:88px;}
+.shots{display:flex;gap:56px;margin-top:40px;align-items:flex-start;}
+.phone{position:relative;border-radius:24px;overflow:hidden;border:2px solid var(--rule);background:var(--white);}
+.phone img{display:block;object-fit:contain;}
+.mk{position:absolute;box-sizing:border-box;width:48px;height:48px;border-radius:50%;background:var(--plum);color:var(--white);font-size:24px;font-weight:600;display:flex;align-items:center;justify-content:center;border:3px solid var(--white);}
+.notes{flex:1;display:flex;flex-direction:column;gap:26px;}
+.note{display:flex;gap:20px;align-items:flex-start;}
+.dot{flex:none;box-sizing:border-box;width:40px;height:40px;border-radius:50%;background:var(--plum);color:var(--white);font-size:22px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+.note p{font-size:26px;line-height:1.35;color:var(--plum);}
+.note p span{color:var(--body);}
+.key{font-size:24px;color:var(--body);margin-top:8px;}
+.lanes{display:grid;grid-template-columns:260px 1fr 1fr 1fr;gap:16px;margin-top:40px;}
+.lane{font-size:24px;font-weight:600;color:var(--green);padding-top:20px;}
+.cell{background:var(--white);border:2px solid var(--rule);border-radius:14px;padding:20px 24px;font-size:24px;line-height:1.4;color:var(--body);}
+.cell.new{border-color:var(--green);background:#EEF2EA;}
+.colhead{font-family:'Cormorant Garamond',Georgia,serif;font-size:44px;font-weight:600;color:var(--plum);}
+.card{animation:rise .6s ease both;}
+.row .card:nth-child(2){animation-delay:.12s;}
+.row .card:nth-child(3){animation-delay:.24s;}
+.row .card:nth-child(4){animation-delay:.36s;}
+@keyframes rise{from{opacity:0;transform:translateY(24px);}}
+@keyframes pop{from{opacity:0;transform:scale(.6);}}
+.hl{position:absolute;border:3px solid var(--plum);border-radius:8px;}
+.stack{display:flex;flex-direction:column;gap:20px;}
+.group{font-size:22px;letter-spacing:0.12em;text-transform:uppercase;color:var(--plum);font-weight:600;margin-top:8px;}
+.notes .group:first-child{margin-top:0;}
+.cell ul{margin:0;padding:0 0 0 26px;}
+.cell li{font-size:22px;line-height:1.35;color:var(--body);margin-bottom:6px;}
+.why{margin:28px 0 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:18px;}
+.why li{font-size:26px;line-height:1.35;color:var(--body);}
+.why li b{color:var(--plum);}
+.board{display:block;object-fit:contain;border-radius:12px;}
+.caps{display:flex;gap:24px;margin-top:14px;}
+.caps p{flex:1;font-size:22px;line-height:1.35;color:var(--plum);}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:24px;flex:1;}
+.tcard{background:var(--white);border:2px solid var(--rule);border-radius:16px;padding:26px 30px;display:flex;flex-direction:column;gap:8px;}
+.tcard h3{font-size:36px;}
+.tcard p{font-size:24px;line-height:1.35;}
+.tcard ul{margin:4px 0 0 0;padding:0 0 0 24px;}
+.tcard li{font-size:26px;line-height:1.35;color:var(--body);margin-bottom:4px;}
+.rm{color:var(--green);font-weight:600;}
+.demo{position:relative;width:296px;height:640px;border-radius:24px;overflow:hidden;border:2px solid var(--rule);background:var(--white);flex:none;}
+.demo .t{position:absolute;object-fit:cover;}
+.demo .hero{position:absolute;left:0;top:40px;width:296px;height:440px;object-fit:cover;transform-origin:0 0;animation:toHero 1.1s cubic-bezier(.2,.7,.2,1) .8s both;}
+.demo .fade{opacity:.15;animation:fadeBack .6s ease .8s both;}
+.demo .bar{position:absolute;left:0;top:0;width:296px;height:40px;background:var(--white);}
+.demo .lbl{position:absolute;left:14px;width:268px;font-size:18px;color:var(--plum);}
+.demo .btn{position:absolute;left:14px;top:580px;width:268px;height:44px;background:var(--plum);border-radius:2px;animation:rise .5s ease 1.9s both;}
+@keyframes toHero{from{transform:translate(10px,12px) scale(.4493,.4545);}}
+@keyframes fadeBack{from{opacity:1;}}
+.mocks{display:flex;gap:36px;flex:none;}
+.mock{position:relative;width:277px;flex:none;}
+.mock>img.f{position:relative;z-index:1;display:block;width:277px;height:600px;}
+.mock>p{font-size:24px;line-height:1.3;color:var(--plum);margin-top:12px;}
+.mock .win{position:absolute;left:2px;top:38px;width:273px;height:400px;overflow:hidden;}
+.mock .win img{width:273px;height:400px;object-fit:cover;object-position:50% 40%;transform-origin:50% 40%;animation:rxFabricDrift 7s cubic-bezier(.3,.6,.3,1) .6s both;}
+@keyframes rxFabricDrift{from{transform:scale(1.16) translate(-12px,-10px);}}
+.mock .toast{position:absolute;z-index:2;left:9px;top:42px;width:259px;animation:rxToastIn .45s cubic-bezier(.2,.7,.2,1) 1.4s both;}
+@keyframes rxToastIn{from{opacity:0;transform:translateY(-28px);}}
+.also{margin:0;padding-left:28px;display:flex;flex-direction:column;gap:6px;}
+.also li{font-size:24px;line-height:1.3;color:var(--body);}
+.tight th,.tight td{padding:9px 16px;}
+.touches{display:flex;gap:48px;margin-top:40px;}
+.touch{flex:1;}
+.touch h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;font-weight:600;margin-top:22px;color:var(--plum);}
+.touch>p{font-size:24px;line-height:1.35;color:var(--body);margin-top:8px;}
+.tv{box-sizing:border-box;position:relative;height:480px;border-radius:12px;overflow:hidden;border:2px solid var(--rule);}
+.tv-print img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;}
+.tv-print .close{animation:rxPrintIn .8s ease 1.4s both;}
+@keyframes rxPrintIn{from{opacity:0;}}
+.tv-print .tag{position:absolute;left:16px;bottom:16px;background:var(--white);border-radius:99px;padding:6px 14px;font-size:18px;color:var(--plum);}
+.tv-foot{background:#1E3820;}
+.tv-foot .ctrail{position:absolute;left:36px;top:32px;width:150px;height:151px;}
+.tv-foot .ctrail img{position:absolute;left:0;top:0;width:150px;height:151px;}
+.tv-foot .fo{position:absolute;left:28px;right:28px;bottom:28px;}
+.tv-foot .fo img{width:200px;display:block;}
+.tv-foot .fo .fl{font-size:18px;color:var(--white);opacity:.8;margin-top:14px;}
+.tv-insert{background:var(--beige);display:flex;justify-content:center;}
+.tv-insert img{width:322px;height:476px;object-fit:cover;display:block;}
+.fv{position:relative;margin-top:28px;height:660px;border-radius:12px;overflow:hidden;border:2px solid var(--rule);background:#1E3820;}
+.fp{position:absolute;left:0;top:0;width:100%;transform:translateY(0);animation:rxScroll 1.8s cubic-bezier(.45,0,.2,1) .4s both,rxScroll 1.8s cubic-bezier(.45,0,.2,1) 3.8s reverse forwards;}
+@keyframes rxScroll{from{transform:translateY(0);}to{transform:translateY(-250px);}}
+.fstrip{display:flex;gap:28px;height:250px;background:var(--white);padding:0 0 30px 0;}
+.fstrip img{flex:1;width:20%;height:220px;object-fit:cover;object-position:50% 20%;}
+.ffoot{position:relative;height:660px;background:#1E3820;color:#FDFCF7;}
+.flogo{position:absolute;left:40px;top:40px;width:190px;height:191px;}
+.flogo img{position:absolute;left:0;top:0;width:190px;height:191px;}
+@keyframes rxTrail{from{transform:translateY(130px);}to{transform:translateY(0);}}
+.flogo .mk0{transform:translateY(130px);animation:rxTrail 2.0s cubic-bezier(.45,0,.55,1) .4s both,rxTrail 2.0s cubic-bezier(.45,0,.55,1) 3.8s reverse forwards;}
+.flogo .t1{transform:translateY(130px);animation:rxSlink1 2.245s cubic-bezier(.45,0,.55,1) .4s both,rxFollow1 2.245s cubic-bezier(.45,0,.55,1) 3.8s forwards;}
+@keyframes rxSlink1{0%{transform:translateY(130px);}89.09%{transform:translateY(16px);}100%{transform:translateY(0);}}
+@keyframes rxFollow1{0%{transform:translateY(0);}89.09%{transform:translateY(114px);}100%{transform:translateY(130px);}}
+.flogo .t2{transform:translateY(130px);animation:rxSlink2 2.270s cubic-bezier(.45,0,.55,1) .4s both,rxFollow2 2.270s cubic-bezier(.45,0,.55,1) 3.8s forwards;}
+@keyframes rxSlink2{0%{transform:translateY(130px);}88.11%{transform:translateY(32px);}100%{transform:translateY(0);}}
+@keyframes rxFollow2{0%{transform:translateY(0);}88.11%{transform:translateY(98px);}100%{transform:translateY(130px);}}
+.flogo .t3{transform:translateY(130px);animation:rxSlink3 2.295s cubic-bezier(.45,0,.55,1) .4s both,rxFollow3 2.295s cubic-bezier(.45,0,.55,1) 3.8s forwards;}
+@keyframes rxSlink3{0%{transform:translateY(130px);}87.15%{transform:translateY(48px);}100%{transform:translateY(0);}}
+@keyframes rxFollow3{0%{transform:translateY(0);}87.15%{transform:translateY(82px);}100%{transform:translateY(130px);}}
+.flogo .t4{transform:translateY(130px);animation:rxSlink4 2.320s cubic-bezier(.45,0,.55,1) .4s both,rxFollow4 2.320s cubic-bezier(.45,0,.55,1) 3.8s forwards;}
+@keyframes rxSlink4{0%{transform:translateY(130px);}86.21%{transform:translateY(64px);}100%{transform:translateY(0);}}
+@keyframes rxFollow4{0%{transform:translateY(0);}86.21%{transform:translateY(66px);}100%{transform:translateY(130px);}}
+.flogo .t5{transform:translateY(130px);animation:rxSlink5 2.345s cubic-bezier(.45,0,.55,1) .4s both,rxFollow5 2.345s cubic-bezier(.45,0,.55,1) 3.8s forwards;}
+@keyframes rxSlink5{0%{transform:translateY(130px);}85.29%{transform:translateY(80px);}100%{transform:translateY(0);}}
+@keyframes rxFollow5{0%{transform:translateY(0);}85.29%{transform:translateY(50px);}100%{transform:translateY(130px);}}
+.flogo .t6{transform:translateY(130px);animation:rxSlink6 2.370s cubic-bezier(.45,0,.55,1) .4s both,rxFollow6 2.370s cubic-bezier(.45,0,.55,1) 3.8s forwards;}
+@keyframes rxSlink6{0%{transform:translateY(130px);}84.39%{transform:translateY(96px);}100%{transform:translateY(0);}}
+@keyframes rxFollow6{0%{transform:translateY(0);}84.39%{transform:translateY(34px);}100%{transform:translateY(130px);}}
+.flogo .t7{transform:translateY(130px);animation:rxSlink7 2.395s cubic-bezier(.45,0,.55,1) .4s both,rxFollow7 2.395s cubic-bezier(.45,0,.55,1) 3.8s forwards;}
+@keyframes rxSlink7{0%{transform:translateY(130px);}83.51%{transform:translateY(112px);}100%{transform:translateY(0);}}
+@keyframes rxFollow7{0%{transform:translateY(0);}83.51%{transform:translateY(18px);}100%{transform:translateY(130px);}}
+.flogo .t8{transform:translateY(130px);animation:rxSlink8 2.420s cubic-bezier(.45,0,.55,1) .4s both,rxFollow8 2.420s cubic-bezier(.45,0,.55,1) 3.8s forwards;}
+@keyframes rxSlink8{0%{transform:translateY(130px);}82.64%{transform:translateY(128px);}100%{transform:translateY(0);}}
+@keyframes rxFollow8{0%{transform:translateY(0);}82.64%{transform:translateY(2px);}100%{transform:translateY(130px);}}
+.fcols{position:absolute;left:520px;top:44px;display:flex;gap:56px;}
+.fc .fh{font-size:20px;font-weight:500;margin-bottom:14px;}
+.fc .fl2{font-size:18px;font-weight:300;margin-bottom:10px;opacity:.92;}
+.fsign{position:absolute;right:40px;top:40px;width:400px;}
+.fsign .fsh{font-size:32px;font-weight:200;text-transform:uppercase;letter-spacing:-.02em;}
+.fsign .fin{margin-top:18px;border:1.5px solid #FDFCF7;padding:16px 18px;font-size:17px;font-weight:300;}
+.fbot{position:absolute;left:40px;right:40px;bottom:30px;display:flex;gap:420px;font-size:17px;font-weight:300;}
+.a11y{display:flex;gap:56px;margin-top:36px;align-items:flex-start;}
+.a11y-l{width:760px;flex:none;display:flex;flex-direction:column;gap:14px;}
+.a11y-shot{position:relative;width:760px;height:208px;border:2px solid var(--rule);border-radius:10px;overflow:hidden;margin-bottom:8px;}
+.a11y-shot img{width:760px;height:208px;object-fit:cover;display:block;}
+.a11y-t{flex:1;}
+.fixbox{margin-top:auto;padding-top:16px;border-top:2px solid var(--rule);display:flex;flex-direction:column;gap:6px;}
+.fixbox .group{margin-top:0;}
+.motionline{font-size:28px;line-height:1.35;color:var(--plum);margin-top:40px;max-width:1500px;}
+.motionline b{color:var(--green);}
+.rm5{gap:12px;margin-top:28px;}
+.rm5 .cell{padding:12px 20px;}
+.rm5 .cell li{font-size:21px;line-height:1.3;margin-bottom:3px;}
+.rm5 .lane{font-size:24px;}
+</style>
+</head>
+<body>
+
+<!-- Password gate -->
+<div id="gate">
+  <img src="assets/262acf2b245add0e3352485210c3a7f0.svg" alt="RIXO">
+  <input type="password" id="pw" placeholder="Passphrase" autocomplete="off" autocapitalize="off">
+  <span class="err" id="gaterr"></span>
+</div>
+
+<!-- Deck -->
+<div id="stage" style="display:none">
+  <div id="canvas">
+
+<section data-slide="cover" id="cover" class="green">
+<img class="logo" src="assets/262acf2b245add0e3352485210c3a7f0.svg" alt="RIXO logo" style="width:360px;height:72px;object-fit:contain;object-position:left">
+<div class="grow"></div>
+<p class="eyebrow">Digital experience ideas · November 2026</p>
+<h1>RIXO London:<br>Ideas for what’s next</h1>
+<p class="by">Adam Daniel Best, Product Designer</p>
+
+</section>
+
+<section data-slide="opportunity" id="opportunity" class="plum statement">
+<p class="eyebrow">The headline opportunity</p>
+<div class="grow"></div>
+<h2>Video lifted conversion by ~30%.<br>The rest of the site can work just as hard for the brand.</h2>
+<div class="grow"></div>
+<p class="small">The 30% figure is RIXO’s own result.</p>
+
+</section>
+
+<section data-slide="numbers" id="numbers" class="beige" style="padding:128px 128px 160px;">
+<p class="eyebrow">Key numbers</p>
+<h2>Strong foundations, one heavy spot</h2>
+<div class="row">
+<div class="card"><p class="num">15 of 18</p><p class="lab">products sampled have video. The other 3 are the easiest place to repeat your 30% result.</p></div>
+<div class="card"><p class="num">1.6 s</p><p class="lab">for the main content to appear on mobile for real visitors. Inside Google’s “good” range.</p></div>
+<div class="card"><p class="num">~11 MB</p><p class="lab">of video on one product page visit: about 9 MB for every 10 seconds. A lighter phone version would help.</p></div>
+<div class="card"><p class="num">6 of 18</p><p class="lab">products have no image descriptions at all for screen readers.</p></div>
+</div>
+<p class="source">Sources: Google PageSpeed Insights (real visitors, last 28 days, whole site); review of rixolondon.com, 25 Nov 2026.</p>
+
+</section>
+
+<section data-slide="working" id="working" class="beige">
+<p class="eyebrow">What’s working well</p>
+<h2>RIXO already does the hard things well</h2>
+<div class="row">
+<div class="card"><h3>Fit detail</h3><p class="body">Model height and size, a fit list, garment measurements, a neckline depth guide and a fit scale in reviews.</p></div>
+<div class="card"><h3>Video coverage</h3><p class="body">Usually second in the gallery, so the fabric moves within one swipe.</p></div>
+<div class="card"><h3>US store</h3><p class="body">Dollars, US sizes, feet and inches, and duties included.</p></div>
+<div class="card"><h3>Easy to buy</h3><p class="body">Add to bag stays in thumb reach; express pay and try-before-you-buy in the bag.</p></div>
+</div>
+
+</section>
+
+<section data-slide="quickwins" id="quickwins" class="beige">
+<p class="eyebrow">Top 3 quick wins</p>
+<h2>Three small fixes with a big effect</h2>
+<div class="row">
+<div class="card"><p class="tag">1 · Content</p><h3>Fix the automated words</h3><p class="body">“Black Dresse”, “Knit Black Scarve”, “Translation missing” and “0.0 Stars” on new products.</p></div>
+<div class="card"><p class="tag">2 · Video</p><h3>Add pause, respect reduce motion</h3><p class="body">Videos loop with no way to stop them. Show the still image when a phone asks for less motion.</p></div>
+<div class="card"><p class="tag">3 · Basket</p><h3>Show delivery in the bag</h3><p class="body">The bag says “Calculated at checkout” though UK standard delivery is a flat £4.95.</p></div>
+</div>
+
+</section>
+
+<section data-slide="firstvisit" id="firstvisit" class="beige">
+<p class="eyebrow">First visit on a phone</p>
+<h2>Two interruptions before the first dress</h2>
+<div class="shots">
+<div class="phone" style="width:296px;height:640px"><img src="assets/8a2d8de9bce415c84901288fab986770.jpg" alt="Sign-up pop-up asking for email and date of birth" style="width:296px;height:640px"><div class="hl" style="left:28px;top:408px;width:240px;height:60px"></div><div class="mk" style="left:216px;top:120px">1</div><div class="mk" style="left:236px;top:380px">2</div></div>
+<div class="phone" style="width:296px;height:640px"><img src="assets/14561baafe7e6f4cac66ab6f30ac7c68.jpg" alt="Cookie settings with Accept all and Save preferences, no Reject all" style="width:296px;height:640px"><div class="hl" style="left:14px;top:532px;width:268px;height:72px"></div><div class="mk" style="left:232px;top:508px">3</div></div>
+<div class="notes">
+<p class="group">To fix</p>
+<div class="note"><div class="dot">1</div><p><b>Sign-up pop-up opens on top of the cookie settings.</b> <span>Two layers deep before a single product is seen (Occam’s razor).</span></p></div>
+<div class="note"><div class="dot">2</div><p><b>It asks for date of birth as well as email.</b> <span>An extra field at the very first moment; worth checking it’s needed.</span></p></div>
+<div class="note"><div class="dot">3</div><p><b>Cookie settings offer “Accept all” but no “Reject all”.</b> <span>Worth checking with your legal adviser against the Information Commissioner’s Office (ICO) guidance.</span></p></div>
+</div>
+</div>
+
+</section>
+
+<section data-slide="productpage" id="productpage">
+<p class="eyebrow">The product page</p>
+<h2>Strong bones, quiet frame</h2>
+<div class="shots">
+<div class="phone" style="width:296px;height:640px"><img src="assets/2dd4e3c8e7428249462e42ff119b0a66.jpg" alt="Clarice dress product page on a phone" style="width:296px;height:640px"><div class="mk" style="left:210px;top:300px">1</div><div class="hl" style="left:8px;top:594px;width:280px;height:36px"></div><div class="mk" style="left:226px;top:566px">3</div><div class="hl" style="left:8px;top:74px;width:88px;height:26px"></div><div class="mk" style="left:100px;top:58px">4</div></div>
+<div class="phone" style="width:296px;height:640px"><img src="assets/edcb5f8022d2779129ce38e12718f107.jpg" alt="Clarice dress product video playing in the gallery" style="width:296px;height:640px"><div class="mk" style="left:120px;top:250px">2</div></div>
+<div class="notes">
+<p class="group">To fix</p>
+<div class="note"><div class="dot">1</div><p><b>Plain studio shot on pale grey.</b> <span>The same quiet frame as most brands, so nothing says “only RIXO” (Von Restorff effect).</span></p></div>
+<div class="note"><div class="dot">2</div><p><b>Video loops with no pause or stop.</b> <span>Needed for moving content over 5 seconds (WCAG 2.2.2); also about 9 MB per 10 seconds on a phone.</span></p></div>
+<p class="group">To keep</p>
+<div class="note"><div class="dot">3</div><p><b>Add to bag stays in thumb reach.</b> <span>A big, close target (Fitts’s law).</span></p></div>
+<div class="note"><div class="dot">4</div><p><b>“Get the look” styling.</b> <span>A natural hook to bring personality back.</span></p></div>
+</div>
+</div>
+
+</section>
+
+<section data-slide="slips" id="slips" class="beige">
+<p class="eyebrow">Small slips</p>
+<h2>Little details that cost trust</h2>
+<div class="shots">
+<div class="phone" style="width:470px;height:464px"><img src="assets/f78aedae83c4158768c0c5e1804afc7e.jpg" alt="You'll also love carousel showing product names ending in Dresse" style="width:470px;height:464px"><div class="hl" style="left:22px;top:392px;width:160px;height:56px"></div><div class="hl" style="left:236px;top:389px;width:100px;height:36px"></div><div class="mk" style="left:150px;top:350px">1</div></div>
+<div class="phone" style="width:333px;height:640px"><img src="assets/9904a3b0a0c5c88f6467de477f8aaca4.jpg" alt="RIXO bag drawer showing delivery calculated at checkout" style="width:333px;height:640px"><div class="hl" style="left:190px;top:458px;width:138px;height:30px"></div><div class="mk" style="left:128px;top:452px">2</div><div class="hl" style="left:22px;top:572px;width:288px;height:34px"></div><div class="mk" style="left:262px;top:540px">3</div></div>
+<div class="notes">
+<p class="group">To fix</p>
+<div class="note"><div class="dot">1</div><p><b>“Dresse”, “Scarve”.</b> <span>The rule that builds these labels cuts the last letter. It shows on every product page.</span></p></div>
+<div class="note"><div class="dot">2</div><p><b>“Delivery: Calculated at checkout”.</b> <span>UK standard delivery is a flat £4.95 — show it here and on the product page.</span></p></div>
+<p class="group">To keep</p>
+<div class="note"><div class="dot">3</div><p><b>Express pay and try before you buy.</b> <span>A strong, reassuring bag.</span></p></div>
+</div>
+</div>
+
+</section>
+
+<section data-slide="findings" id="findings">
+<p class="eyebrow">Findings by theme</p>
+<h2>Where the experience breaks a UX principle</h2>
+<table>
+<tr><th style="width:220px">Theme</th><th style="width:430px">What we saw</th><th style="width:260px">UX principle</th><th>Why it breaks the principle</th></tr>
+<tr><td>Personality</td><td>Plain studio shots and a minimal frame; prints, stores and people sit further down</td><td>Von Restorff effect</td><td>People notice what stands out. In the same quiet frame as other brands, nothing says “only RIXO”.</td></tr>
+<tr><td>Video and motion</td><td>Loops with no pause; full-quality files on phones</td><td>Doherty threshold</td><td>Pages should answer a tap within about 0.4 seconds. Heavy video makes the phone work harder.</td></tr>
+<tr><td>First visit</td><td>Cookie banner, then a sign-up pop-up on top of it</td><td>Occam’s razor</td><td>The simplest path wins. Two overlays add steps that don’t help anyone shop.</td></tr>
+<tr><td>Size choice</td><td>Sold-out sizes look almost like available ones; small tap targets</td><td>Law of similarity · Fitts’s law</td><td>Things that look alike seem to work alike, so people tap sizes that are gone. Small targets are easy to miss.</td></tr>
+<tr><td>Type</td><td>11 text sizes, 7 of them between 11 and 16 pixels, and 4 typefaces</td><td>Miller’s law (chunking)</td><td>People take things in as a few chunks. A handful of clear text styles groups headings, prices and details into chunks that are easy to read and remember; near-identical sizes break that up. Rule of thumb: 2–3 typefaces, 5–6 sizes.</td></tr>
+</table>
+
+</section>
+
+<section data-slide="search" id="search" class="beige">
+<p class="eyebrow">Search and AI visibility quick wins</p>
+<h2>Small data fixes, and why they work</h2>
+<ul class="why">
+<li><b>Add the star rating to product data (schema).</b> Schema is a label written for machines. With the rating labelled, Google can show stars beside RIXO in results, which helps a listing stand out.</li>
+<li><b>One product data block per page.</b> Today there are two with different names, so search engines have to guess. One clear block removes the doubt.</li>
+<li><b>Add breadcrumb data.</b> Google can then show “Dresses › Midi” instead of a long web address, so shoppers see where a link leads.</li>
+<li><b>Fix country language tags.</b> They tell Google which store to show in which country, so US shoppers land on dollar prices.</li>
+<li><b>Match share titles to product names.</b> These tags set the title people see when a link is shared on WhatsApp or Instagram.</li>
+<li><b>Put New York in the site description.</b> AI assistants and search summaries repeat what a site says about itself; today it says London only.</li>
+</ul>
+
+</section>
+
+<section data-slide="customers" id="customers" style="padding:128px 128px 160px;">
+<p class="eyebrow">What customers say</p>
+<h2>They love how it feels; their doubts are about fit</h2>
+<div class="row">
+<div class="card"><p class="num">~14 of 21</p><p class="lab">reviews praise a flattering fit</p></div>
+<div class="card"><p class="num">4 of 21</p><p class="lab">talk about sizing up or down</p></div>
+<div class="card"><p class="num">4 of 21</p><p class="lab">mention a low neckline or the bust</p></div>
+</div>
+<p class="source">Source: 21 reviews on rixolondon.com product pages (Clarice, Annina, Mairan), read 25 Nov 2026.</p>
+
+</section>
+
+<section data-slide="fitburied" id="fitburied">
+<p class="eyebrow">Fit information</p>
+<h2>The answers exist, but they’re buried</h2>
+<div class="shots">
+<div class="stack">
+<div class="phone" style="width:600px;height:272px"><img src="assets/643c090c6540f1524c0a31d177ed0c57.jpg" alt="Mairan coat size selector with sold-out sizes marked by small envelope icons" style="width:600px;height:272px"><div class="hl" style="left:80px;top:78px;width:30px;height:24px"></div><div class="mk" style="left:112px;top:36px">1</div><div class="mk" style="left:470px;top:30px">2</div></div>
+<div class="phone" style="width:600px;height:280px"><img src="assets/42f13ea9ca8f044abbec4132a304a775.jpg" alt="Size guide How to measure tab describing three V-neck depths" style="width:600px;height:280px"><div class="mk" style="left:158px;top:96px">3</div></div>
+</div>
+<div class="notes">
+<p class="group">To fix</p>
+<div class="note"><div class="dot">1</div><p><b>Sold-out sizes shown by a tiny envelope.</b> <span>Not announced to screen readers either.</span></p></div>
+<div class="note"><div class="dot">2</div><p><b>An unlabelled dot.</b> <span>Low stock? Shoppers have to guess.</span></p></div>
+<p class="group">To keep, and bring forward</p>
+<div class="note"><div class="dot">3</div><p><b>Neckline depths: 17, 19 and 22 cm.</b> <span>Exactly what reviewers ask about, but only inside “How to measure”, not on the product page.</span></p></div>
+</div>
+</div>
+
+</section>
+
+<section data-slide="fitfix" id="fitfix" class="beige">
+<p class="eyebrow">A proposed fix</p>
+<h2>Sold-out sizes say so, and offer “Notify me”</h2>
+<div class="shots" style="gap:56px;margin-top:32px">
+<div class="mocks">
+<div class="mock"><img class="f" src="assets/0b2cdb83229680e9e8d1d7235f39013a.png" alt="RIXO product page with square size buttons; UK 8 selected and the button reads Add to bag"><p>1 · UK 8 chosen: “Add to bag”.</p></div>
+<div class="mock"><img class="f" src="assets/6dace3e07ba89b4369cea6cca5e02f6c.png" alt="Sold-out UK 10 selected; the button reads Notify me when it’s back"><p>2 · Tap sold-out UK 10: the button changes.</p></div>
+<div class="mock"><img class="f" src="assets/ec676b914ac1c0b3c694e669ff994c18.png" alt="Confirmation: We’ll email you when UK 10 is back"><p>3 · One tap to confirm.</p></div>
+</div>
+<div class="notes">
+<p class="group">What changes</p>
+<div class="note"><div class="dot">1</div><p><b>Same sizes, same look.</b> <span>RIXO’s square size buttons stay. Sold-out sizes are greyed and say “Sold out”; low stock says “Last few”.</span></p></div>
+<div class="note"><div class="dot">2</div><p><b>One size at a time.</b> <span>Sizes work like radio buttons. Tapping one changes the main button to match it.</span></p></div>
+<div class="note"><div class="dot">3</div><p><b>Never a dead end.</b> <span>A sold-out size turns “Add to bag” into “Notify me when it’s back”.</span></p></div>
+</div>
+</div>
+
+</section>
+
+<section data-slide="compare" id="compare">
+<p class="eyebrow">How do RIXO’s sizes compare?</p>
+<h2>RIXO has more fit detail than its rivals, but shows less of it where shoppers decide</h2>
+<table class="tight" style="margin-top:28px">
+<tr><th style="width:400px"></th><th>RIXO</th><th>Reformation</th><th>Ganni</th><th>Shrimps</th><th>Farm Rio (US)</th></tr>
+<tr><td>Model height and size</td><td class="us">Yes</td><td>Yes, plus bust and waist</td><td>Yes</td><td>Not seen</td><td>Not seen</td></tr>
+<tr><td>Garment measurements</td><td class="us">Yes, in size guide</td><td>No, body chart only</td><td>Yes, in size guide</td><td>Yes, on the page</td><td>Not checked</td></tr>
+<tr><td>Country size conversion</td><td class="us">Yes</td><td>Yes</td><td>Yes, 6 regions</td><td>Yes, 8 regions</td><td>Not checked</td></tr>
+<tr><td>How-to-measure guide</td><td class="us">Diagram, plus neckline depths</td><td>Text only</td><td>Diagrams</td><td>Not seen</td><td>Not checked</td></tr>
+<tr><td>Fit summary on the page</td><td class="us">No, in size guide only</td><td>Yes (“fitted at bodice”)</td><td>Yes (“Relaxed fit”)</td><td>No</td><td>Neckline named</td></tr>
+<tr><td>Product video</td><td class="us">15 of 18</td><td>Yes</td><td>None seen</td><td>0 of 9</td><td>0 of 10</td></tr>
+<tr><td>Delivery cost on product page</td><td class="us">No, at checkout</td><td>Free over £100</td><td>Free over £240</td><td>Free over £230</td><td>Not seen</td></tr>
+</table>
+<p class="source">Public product pages and size guides, logged out, 25 Nov 2026.</p>
+
+</section>
+
+<section data-slide="email" id="email">
+<p class="eyebrow">The welcome email</p>
+<h2>A warm welcome, but the offer lives in the pictures</h2>
+<div class="shots">
+<div class="phone" style="width:200px;height:640px"><img src="assets/1abee538a57a3aa44faa16dc0d73222f.jpg" alt="Top half of RIXO’s welcome email: hero photo with Black Friday offer, welcome text, two offers and six coloured Insider access bands" style="width:200px;height:640px"><div class="mk" style="left:148px;top:62px">1</div><div class="mk" style="left:152px;top:362px">2</div><div class="mk" style="left:152px;top:520px">3</div></div>
+<div class="phone" style="width:228px;height:640px"><img src="assets/3c92a1e93d376df78e7aeba6ae32cea7.jpg" alt="Bottom half of the email: Black Friday block, New in, Best sellers and Dresses tiles, and the footer" style="width:228px;height:640px"><div class="mk" style="left:172px;top:190px">5</div><div class="mk" style="left:172px;top:540px">4</div></div>
+<div class="notes">
+<p class="group">To fix</p>
+<div class="note"><div class="dot">1</div><p><b>The offer is baked into the photo.</b> <span>Where images are blocked, as in Outlook by default, “up to 30% off” simply isn’t there.</span></p></div>
+<div class="note"><div class="dot">2</div><p><b>Two offers, three buttons.</b> <span>Welcome 10% and Black Friday 30% compete; “order” in one line, “item” in the next.</span></p></div>
+<div class="note"><div class="dot">3</div><p><b>The benefits are pictures.</b> <span>Screen readers hear “Insider access” six times, and every band links to the same clothing page.</span></p></div>
+<div class="note"><div class="dot">4</div><p><b>It shrinks rather than adapts.</b> <span>On a phone, everything scales to about 60%, words in the pictures included; text stays 13 px and links 10 px.</span></p></div>
+<p class="group">To keep</p>
+<div class="note"><div class="dot">5</div><p><b>The voice and the photography.</b> <span>“Really, it ends on Monday” sounds like RIXO.</span></p></div>
+</div>
+</div>
+
+</section>
+
+<section data-slide="emailbuild" id="emailbuild" style="padding:128px 128px 160px;">
+<p class="eyebrow">Email · how to fix it</p>
+<h2>Build emails from coded blocks, and keep sending from Ometria</h2>
+<div class="row">
+<div class="card"><p class="tag">1 · Design</p><h3>One email kit</h3><p class="body">Email blocks in Figma, using the same type, colours and spacing as the site’s design system.</p></div>
+<div class="card"><p class="tag">2 · Build</p><h3>Coded once</h3><p class="body">React Email components in TypeScript: live text, real buttons, alt text, responsive layouts that restack on phones, and dark mode.</p></div>
+<div class="card"><p class="tag">3 · Load</p><h3>Editable in Ometria</h3><p class="body">Export to HTML and import as Ometria blocks, so the team still drags, drops and edits copy.</p></div>
+<div class="card"><p class="tag">4 · Test</p><h3>Checked everywhere</h3><p class="body">Outlook, Gmail, Apple Mail, dark mode and images off, before every send.</p></div>
+</div>
+<p class="motionline"><b>And motion, in two layers:</b> GIF loops cut from RIXO’s videos for every inbox, plus full-colour CSS sprite animation for Apple Mail and iPhone, each linking to the video on the site.</p>
+<p class="source">For shoppers: layouts made for phones, offers readable with images off, screen readers hear the real words, text that works on a phone, and emails that look right in dark mode.</p>
+
+</section>
+
+<section data-slide="motion" id="motion" class="green">
+<p class="eyebrow">Motion ideas</p>
+<h2>Every motion idea accessible</h2>
+<table>
+<tr><th style="color:#C9D6C2">Idea</th><th style="color:#C9D6C2">What it does</th><th style="color:#C9D6C2">Reduce-motion version</th></tr>
+<tr><td style="color:var(--white)">Fabric-first video</td><td style="color:var(--white)">4 to 6 seconds of movement, then stops</td><td style="color:var(--white)">Still image, play on request</td></tr>
+<tr><td style="color:var(--white)">Print reveal</td><td style="color:var(--white)">Card switches to a print close-up</td><td style="color:var(--white)">Simple fade</td></tr>
+<tr><td style="color:var(--white)">Signature add to bag</td><td style="color:var(--white)">An “Added to bag” notification slides down; the bag count updates</td><td style="color:var(--white)">The notification appears in place</td></tr>
+<tr><td style="color:var(--white)">New York chapter</td><td style="color:var(--white)">Short film from Prince Street</td><td style="color:var(--white)">Still image with play button</td></tr>
+</table>
+
+</section>
+
+<section data-slide="transitions" id="transitions">
+<p class="eyebrow">Transitions between pages</p>
+<h2>Move between pages without losing the dress</h2>
+<div class="shots" style="gap:56px">
+<div class="demo">
+<div class="bar"></div>
+<img class="t fade" src="assets/29b9f6cfde4c74a7a4673e5432b914dd.jpg" alt="" style="left:153px;top:52px;width:133px;height:200px">
+<img class="t fade" src="assets/41cd9b81303d04949d91ee11bd30af4e.jpg" alt="" style="left:10px;top:270px;width:133px;height:200px">
+<img class="t fade" src="assets/29b9f6cfde4c74a7a4673e5432b914dd.jpg" alt="" style="left:153px;top:270px;width:133px;height:200px">
+<img class="hero" src="assets/6b57a988dabe842b035fd9975f12580b.jpg" alt="The tapped product photo growing into the product page hero image">
+<p class="lbl" style="top:494px">Clarice satin midi dress</p>
+<p class="lbl" style="top:524px;font-size:16px;color:var(--body)">£225</p>
+<div class="btn"></div>
+</div>
+<div class="grid4">
+<div class="tcard"><h3>Card to hero</h3><p>The tapped photo grows into the product page’s hero image.</p><p class="rm">Reduce motion: a plain cross-fade.</p></div>
+<div class="tcard"><h3>Gallery to full screen</h3><p>Tapping a photo opens it full screen from where it sits, ready to zoom into the print.</p><p class="rm">Reduce motion: opens in place, no zoom.</p></div>
+<div class="tcard"><h3>Add to bag to bag preview</h3><p>A small bag preview slides up from the bottom, so shoppers stay on the page.</p><p class="rm">Reduce motion: appears without sliding.</p></div>
+<div class="tcard"><h3>Filters from the bottom</h3><p>On a phone, filters rise as a sheet within thumb reach, and the results update behind it.</p><p class="rm">Reduce motion: the sheet appears in place.</p></div>
+</div>
+</div>
+
+</section>
+
+<section data-slide="motionvideo" id="motionvideo" class="beige">
+<p class="eyebrow">Motion example · fabric-first video</p>
+<h2>Video that rests, with a pause button</h2>
+<div class="shots" style="gap:56px;margin-top:32px">
+<div class="mocks">
+<div class="mock"><div class="win"><img src="assets/86fb5a64451e98f9fe4c869925ab5154.jpg" alt=""></div><img class="f" src="assets/9932856c0b11389dc6b197509bdc8ba5.png" alt="Product video of the satin fabric moving, with a Pause button and progress bar"><p>1 · Plays muted on arrival, with Pause always visible.</p></div>
+<div class="mock"><img class="f" src="assets/bb474dc489a037b3edeaaa918edf5b9c.png" alt="Video resting on its last frame with a Replay button"><p>2 · After 4–6 seconds it rests, with Replay.</p></div>
+<div class="mock"><img class="f" src="assets/6e6d9f59628494e13ee51229a6c8f2c1.png" alt="Still product photo with a Play video button"><p>3 · Reduce motion: a still first, video on request.</p></div>
+</div>
+<div class="notes">
+<p class="group">Why it works</p>
+<div class="note"><div class="dot">1</div><p><b>Fabric first.</b> <span>The opening seconds show how the satin moves and catches the light — what a photo can’t.</span></p></div>
+<div class="note"><div class="dot">2</div><p><b>Shopper in control.</b> <span>Pause is always there, and the choice is remembered across products.</span></p></div>
+<div class="note"><div class="dot">3</div><p><b>Keeps the 30% uplift.</b> <span>Video stays; it just stops competing with the buy button.</span></p></div>
+</div>
+</div>
+
+</section>
+
+<section data-slide="motionbag" id="motionbag">
+<p class="eyebrow">Motion example · add to bag</p>
+<h2>Added to bag, without leaving the page</h2>
+<div class="shots" style="gap:56px;margin-top:32px">
+<div class="mocks">
+<div class="mock"><img class="f" src="assets/bdb18779fd2e5d7504ee8c5bce0c19d7.png" alt="Product page with UK 8 selected and Add to bag"><p>1 · Size chosen; the button is ready.</p></div>
+<div class="mock"><img class="toast" src="assets/61a90e3fe5f42371eaaaa68c5b77829e.png" alt=""><img class="f" src="assets/531a426c597d68fc7bc86a2afee06043.png" alt="Button reads Added to bag, bag icon shows 1, and an Added to bag notification slides down"><p>2 · A notification slides down; the bag count goes up.</p></div>
+<div class="mock"><img class="f" src="assets/f103b5963f85198e2d973e6848fd3039.png" alt="The same notification shown in place, without sliding"><p>3 · Reduce motion: it simply appears.</p></div>
+</div>
+<div class="notes">
+<p class="group">Why it works</p>
+<div class="note"><div class="dot">1</div><p><b>Clear feedback.</b> <span>The shopper sees what went in, and in which size, straight away.</span></p></div>
+<div class="note"><div class="dot">2</div><p><b>Stays on the page.</b> <span>“View bag” is there if they want it; otherwise they keep browsing.</span></p></div>
+<div class="note"><div class="dot">3</div><p><b>Quick.</b> <span>Under 600 milliseconds — a little over half a second — so it never slows anyone down.</span></p></div>
+</div>
+</div>
+
+</section>
+
+<section data-slide="personality" id="personality" class="beige">
+<p class="eyebrow">Personality without a reshoot</p>
+<h2>Campaign shots between the products</h2>
+<div class="shots" style="gap:56px;margin-top:32px">
+<div class="mocks">
+<div class="mock"><img class="f" src="assets/893888b167700dfda9dabbbde300d52a.png" alt="Homepage today: rows of studio product shots on pale grey"><p>Today: product shots only.</p></div>
+<div class="mock"><img class="f" src="assets/35ad1b2e9f091f0b4f68ec439b156d54.png" alt="Homepage with a full-width campaign photo, Winter in London, between rows of products"><p>A mood shot after every few products.</p></div>
+<div class="mock"><img class="f" src="assets/e2d82c7c569bef7a3962687531d2d57c.png" alt="Further down: The party edit campaign photo between product rows"><p>Each one leads into an edit.</p></div>
+</div>
+<div class="notes">
+<p class="group">Why it works</p>
+<div class="note"><div class="dot">1</div><p><b>Uses what you have.</b> <span>Campaign and #HumansOfRixo customer gallery photos, placed between the product shots.</span></p></div>
+<div class="note"><div class="dot">2</div><p><b>Product shots stay clean.</b> <span>Studio images remain true to colour; the mood tiles carry the feeling.</span></p></div>
+<div class="note"><div class="dot">3</div><p><b>Every tile sells.</b> <span>Each mood shot links to the edit or the product in it.</span></p></div>
+<div class="note"><div class="dot">4</div><p><b>Works on listing pages too.</b> <span>One tile every 8 to 12 products keeps the grid easy to scan.</span></p></div>
+</div>
+</div>
+
+</section>
+
+<section data-slide="brandtouches" id="brandtouches">
+<p class="eyebrow">Personality without a reshoot</p>
+<h2>Small brand touches that add up</h2>
+<div class="touches">
+<div class="touch">
+<div class="tv tv-print"><img src="assets/740b4cd9ce2df21c73e2c28fa1323275.jpg" alt="Jacquard coat product shot"><img class="close" src="assets/93427a8474ea8256a2d6fa45cf991435.jpg" alt="Close-up of the coat’s animal jacquard print"><span class="tag">Hover or press and hold</span></div>
+<h3>Print close-ups</h3>
+<p>Hovering on a product card (or a long press on a phone) swaps to a close-up of the print, cropped from photos you already have.</p>
+</div>
+<div class="touch">
+<div class="tv tv-insert"><img src="assets/99f9c27bf89ef70b3ef06e10a9f9db45.png" alt="Homepage product grid with a green section wrapping the Winter in London campaign photo, a heading, a line of text and a Shop coats link"></div>
+<h3>Colour section inserts</h3>
+<p>The grid stays as it is. Campaign shots sit inside a green section with their own text, breaking up the page between rows.</p>
+</div>
+<div class="touch">
+<div class="tv tv-foot"><div class="ctrail"><img src="assets/57e547a242071d2521172911ded7283c.svg" alt="" style="transform:translateY(96px)"><img src="assets/45192b4706acb9d38ea4883277384844.svg" alt="" style="transform:translateY(84px)"><img src="assets/833a64c45560428d9e0f686930d009e3.svg" alt="" style="transform:translateY(72px)"><img src="assets/b0fe678c2aad6e495b439ecdd5a2c011.svg" alt="" style="transform:translateY(60px)"><img src="assets/938cb7a0ed3f1e41ffeb2480fc66e44d.svg" alt="" style="transform:translateY(48px)"><img src="assets/fa33d95a8deb7aeb7a6f26ab6f34801a.svg" alt="" style="transform:translateY(36px)"><img src="assets/cce4022fb53bd2095919e6f59fc64229.svg" alt="" style="transform:translateY(24px)"><img src="assets/4c3155ae942f0df1c857a760cf42fcd5.svg" alt="" style="transform:translateY(12px)"><img src="assets/ce37f95ee6c1305c6be7b2819478948c.svg" alt="RIXO mark"></div><div class="fo"><img src="assets/262acf2b245add0e3352485210c3a7f0.svg" alt="RIXO logo"><div class="fl">Stores · Size guide · Returns · #HumansOfRixo</div></div></div>
+<h3>A footer ident from the mark</h3>
+<p>In the footer, RIXO’s mark arrives with a stepped trail of green tints, like a 70s TV ident. See the scroll demo on the next slide.</p>
+</div>
+</div>
+
+</section>
+
+<section data-slide="footerident" id="footerident">
+<p class="eyebrow">Footer ident · scroll demo</p>
+<h2>RIXO’s mark arrives with a 70s-style trail</h2>
+<div class="fv">
+<div class="fp">
+<div class="fstrip"><img src="assets/573884408114df32abf382b7fe899b60.jpg" alt=""><img src="assets/740b4cd9ce2df21c73e2c28fa1323275.jpg" alt=""><img src="assets/2069d8a0c59a8fa2f8e0d6d8ca8118dc.jpg" alt=""><img src="assets/fff3f25d1ff30c14d09273988b4f6d19.jpg" alt=""><img src="assets/29b9f6cfde4c74a7a4673e5432b914dd.jpg" alt=""></div>
+<div class="ffoot">
+<div class="flogo"><img class="tr t8" src="assets/57e547a242071d2521172911ded7283c.svg" alt=""><img class="tr t7" src="assets/45192b4706acb9d38ea4883277384844.svg" alt=""><img class="tr t6" src="assets/833a64c45560428d9e0f686930d009e3.svg" alt=""><img class="tr t5" src="assets/b0fe678c2aad6e495b439ecdd5a2c011.svg" alt=""><img class="tr t4" src="assets/938cb7a0ed3f1e41ffeb2480fc66e44d.svg" alt=""><img class="tr t3" src="assets/fa33d95a8deb7aeb7a6f26ab6f34801a.svg" alt=""><img class="tr t2" src="assets/cce4022fb53bd2095919e6f59fc64229.svg" alt=""><img class="tr t1" src="assets/4c3155ae942f0df1c857a760cf42fcd5.svg" alt=""><img class="mk0" src="assets/ce37f95ee6c1305c6be7b2819478948c.svg" alt="RIXO mark"></div>
+<div class="fcols"><div class="fc"><div class="fh">About us</div><div class="fl2">World of RIXO</div><div class="fl2">Our story</div><div class="fl2">Stores</div><div class="fl2">Events</div><div class="fl2">Careers</div></div><div class="fc"><div class="fh">Support</div><div class="fl2">Returns</div><div class="fl2">Delivery</div><div class="fl2">FAQs</div><div class="fl2">Contact us</div><div class="fl2">Size & fit guide</div></div><div class="fc"><div class="fh">Services</div><div class="fl2">Bridal appointments</div><div class="fl2">RIXO Rental</div><div class="fl2">Try before you buy</div><div class="fl2">Alterations</div><div class="fl2">Pre-Loved</div></div><div class="fc"><div class="fh">Follow us</div><div class="fl2">Instagram</div><div class="fl2">Substack</div></div></div>
+<div class="fsign"><div class="fsh">Sign up for 10% off</div><div class="fin">Enter email*</div></div>
+<div class="fbot"><div>United Kingdom / GBP ›</div><div>Copyright © Rixo | 2026</div></div>
+</div>
+</div>
+</div>
+
+</section>
+
+<section data-slide="consistency" id="consistency" style="padding:128px 128px 160px;">
+<p class="eyebrow">Consistency</p>
+<h2>Small differences in type add up to a less polished feel</h2>
+<div class="row">
+<div class="card"><p class="num">11</p><p class="lab">different text sizes across the homepage, a listing page and a product page.</p><div class="fixbox"><p class="group">To fix</p><p class="lab">One scale of 5 or 6 sizes, used everywhere.</p></div></div>
+<div class="card"><p class="num">7</p><p class="lab">of those are body-text sizes between 11 and 16 pixels, some only 1 pixel apart: too close to look intended.</p><div class="fixbox"><p class="group">To fix</p><p class="lab">Two: one for body text, one for small print.</p></div></div>
+<div class="card"><p class="num">4</p><p class="lab">typefaces in use, plus several weights and 5 letter-spacing settings.</p><div class="fixbox"><p class="group">To fix</p><p class="lab">Two or three typefaces, each with one clear job.</p></div></div>
+<div class="card"><p class="num">9</p><p class="lab">different button and link text styles on a single product page.</p><div class="fixbox"><p class="group">To fix</p><p class="lab">Three: primary, secondary and text link.</p></div></div>
+</div>
+<p class="source">Source: text styles read from rixolondon.com in a desktop browser, 26 Nov 2026 (homepage, dresses listing, one product page).</p>
+
+</section>
+
+<section data-slide="a11y" id="a11y">
+<p class="eyebrow">Accessibility · small text and tap targets</p>
+<h2>It scrapes past the minimum rules, but it’s hard to read and tap on a phone</h2>
+<div class="a11y">
+<div class="a11y-l">
+<div class="a11y-shot"><img src="assets/70a0b6b22be0ecd197f0f6a0431ac708.png" alt="Listing page: small grey product details, a Quick add label and a row of tiny colour swatches"><div class="mk" style="left:560px;top:152px">1</div><div class="mk" style="left:486px;top:12px">2</div><div class="mk" style="left:120px;top:146px">3</div></div>
+<div class="note"><div class="dot">1</div><p><b>Colour swatches are 14 pixels across.</b> <span>Spacing gets them past the 24-pixel minimum, but they’re a third of the 44 pixels Apple recommends, and named only in a hover tooltip.</span></p></div>
+<div class="note"><div class="dot">2</div><p><b>“Quick add” is 11-pixel text</b> <span>on a see-through panel over the photo.</span></p></div>
+<div class="note"><div class="dot">3</div><p><b>Details are 12-pixel grey text.</b> <span>Contrast passes, but only just.</span></p></div>
+</div>
+<table class="tight a11y-t">
+<tr><th>What we measured</th><th>RIXO today</th><th>Good practice</th></tr>
+<tr><td>Text on phones</td><td>12 px for most text (about 8 in 10 lines)</td><td>16 px for body text</td></tr>
+<tr><td>Colour swatches</td><td>14 × 14 px</td><td>44 × 44 px (Apple); 24 px is the WCAG 2.2 AA minimum</td></tr>
+<tr><td>Filter links (Size, Fit)</td><td>As small as 13 × 14 px</td><td>44 × 44 px</td></tr>
+<tr><td>Email and search boxes</td><td>13 px text</td><td>16 px, or iPhones zoom in when tapped</td></tr>
+<tr><td>Grey text contrast</td><td>4.9 to 1</td><td>4.5 to 1 minimum: a narrow pass</td></tr>
+</table>
+</div>
+<p class="source">Source: measured on rixolondon.com at phone and desktop widths, 26 Nov 2026. Minimums: Web Content Accessibility Guidelines (WCAG) 2.2 AA.</p>
+
+</section>
+
+<section data-slide="priorities" id="priorities">
+<p class="eyebrow">Priorities</p>
+<h2>Start top left</h2>
+<div class="grid">
+<div class="q hot"><h3>Quick wins</h3><p>F1 Automated labels · F3a Pause video · F4 One pop-up at a time · F5 Delivery in the bag · F12 Search and AI tags · F16 Email copy and one offer</p></div>
+<div class="q b"><h3>Big bets</h3><p>F2 Brand personality on product pages · F20 Campaign shots and colour sections · F21 Motion: add to bag, transitions, footer ident · F18 Coded, responsive emails</p></div>
+<div class="q t"><h3>Easy improvements</h3><p>F6 Sold-out sizes · F8 Tap targets · F9 Image descriptions · F13 New York story · F15 Link names · F17 Live text and alt text in emails</p></div>
+<div class="q b t"><h3>Plan into discovery</h3><p>F3b Lighter video · F7 Pop-up focus · F10 Reviews per colourway · F11 Page structure · F14 Scripts · F19 Type scale and design system</p></div>
+</div>
+<p class="axis">Up: more impact on shoppers and sales. Right: more effort to fix.</p>
+
+</section>
+
+<section data-slide="roadmap" id="roadmap" class="beige">
+<p class="eyebrow">Opportunity roadmap</p>
+<h2>Five tracks that build on each other</h2>
+<div class="lanes rm5">
+<div></div><div class="colhead">Now</div><div class="colhead">Next</div><div class="colhead">Later</div>
+<div class="lane">Experience</div><div class="cell"><ul><li>Fix automated labels</li><li>Delivery price in the bag</li><li>One pop-up at a time</li></ul></div><div class="cell"><ul><li>Fit summary per product</li><li>Sold-out sizes: “Notify me”</li></ul></div><div class="cell"><ul><li>New York landing page</li><li>Print close-ups on hover</li></ul></div><div class="lane">Brand and motion</div><div class="cell new"><ul><li>Campaign shots between products</li><li>Pause video, respect reduce motion</li></ul></div><div class="cell new"><ul><li>Colour section inserts</li><li>Add to bag notification</li><li>Page transitions</li></ul></div><div class="cell new"><ul><li>Footer ident</li><li>#HumansOfRixo customer gallery: try-on clips</li></ul></div><div class="lane">Email</div><div class="cell new"><ul><li>Fix copy slips; one offer per email</li><li>Live text and alt text for offers</li></ul></div><div class="cell new"><ul><li>Coded blocks in Ometria</li><li>Responsive layouts and dark mode</li></ul></div><div class="cell new"><ul><li>GIF and CSS sprite motion</li><li>Order emails to match</li></ul></div><div class="lane">Search and AI</div><div class="cell"><ul><li>Stars and breadcrumbs in product data</li><li>Language tags and share titles</li></ul></div><div class="cell"><ul><li>Fit and delivery answers as text</li><li>Image descriptions</li></ul></div><div class="cell"><ul><li>Track how AI assistants describe RIXO</li></ul></div><div class="lane">Foundations</div><div class="cell new"><ul><li>Agree one type scale</li></ul></div><div class="cell new"><ul><li>16 px text and 44 px tap targets</li><li>One kit for site and email</li></ul></div><div class="cell new"><ul><li>Shared component library, faster releases</li></ul></div>
+</div>
+
+</section>
+
+<section data-slide="ladder" id="ladder" class="beige">
+<p class="eyebrow">Proposed way of working</p>
+<h2>Three steps, alongside your agency</h2>
+<div class="row">
+<div class="card"><p class="tag">Step 1</p><h3>This teaser</h3><p class="body">Free. What’s wrong, why it matters, the top quick wins.</p></div>
+<div class="card"><p class="tag">Step 2</p><h3>Paid discovery</h3><p class="body">About 1 to 2 weeks, fixed fee, credited if you continue. Analytics, theme, team, roadmap.</p></div>
+<div class="card"><p class="tag">Step 3</p><h3>Fractional design lead</h3><p class="body">A few days a month: briefing the agency, running video and motion, keeping the brand consistent.</p></div>
+</div>
+
+</section>
+
+<section data-slide="shipfaster" id="shipfaster" class="beige">
+<p class="eyebrow">Other services</p>
+<h2>Other ways I can help: shipping faster together</h2>
+<div class="grid4" style="margin-top:36px">
+<div class="tcard"><h3>Design system discovery</h3><ul><li>First, agree one type scale, fonts and spacing</li><li>Map the Shopify theme’s sections and blocks</li><li>A shared Figma library that matches them one to one</li><li>New pages built from parts, without new code</li></ul></div>
+<div class="tcard"><h3>Shipping pipeline</h3><ul><li>The theme already ships in dated releases — build on that</li><li>Version history (Git) linked to Shopify; preview themes for sign-off</li><li>Automatic speed and accessibility checks before each release</li><li>A/B tests for changes like video</li></ul></div>
+<div class="tcard"><h3>Working with your agency</h3><ul><li>Clear owners: design decisions in-house, build with the agency</li><li>A design check before each release</li><li>One shared backlog, ranked by impact</li></ul></div>
+<div class="tcard"><h3>User testing</h3><ul><li>Can support with user testing, to check ideas with real shoppers before they’re built</li></ul></div>
+</div>
+
+</section>
+
+<section data-slide="next" id="next" class="plum statement">
+<p class="eyebrow">Next step</p>
+<div class="grow"></div>
+<h2>A 30-minute call to walk through the quick wins</h2>
+<div class="grow"></div>
+<p class="small">Book a time that suits you: <a href="https://calendar.app.google/Wixi7FQKP4asdra76" style="color:inherit;text-decoration:underline">calendar.app.google/Wixi7FQKP4asdra76</a></p>
+<p class="small">Adam Daniel Best · Product Designer · adamdanielbest.com</p>
+
+</section>
+
+  </div>
+</div>
+
+<!-- Navigation -->
+<div id="nav" style="display:none">
+  <button id="btn-prev" aria-label="Previous slide">&#8592;</button>
+  <span id="counter">1 / 30</span>
+  <button id="btn-next" aria-label="Next slide">&#8594;</button>
+</div>
+
+<script>
+(function(){
+  const PASSPHRASE = 'rixo-d26';
+  const TOTAL = 30;
+  const gate = document.getElementById('gate');
+  const stage = document.getElementById('stage');
+  const nav = document.getElementById('nav');
+  const canvas = document.getElementById('canvas');
+  const counter = document.getElementById('counter');
+  const pw = document.getElementById('pw');
+  const gaterr = document.getElementById('gaterr');
+  let current = 0;
+  const sections = Array.from(canvas.querySelectorAll(':scope > section'));
+
+  function checkAuth() {
+    const stored = sessionStorage.getItem('rx_auth');
+    if (stored === PASSPHRASE) unlock();
+  }
+
+  function unlock() {
+    gate.style.display = 'none';
+    stage.style.display = '';
+    nav.style.display = '';
+    scale();
+    showSlide(0);
+  }
+
+  pw.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (pw.value === PASSPHRASE) {
+        sessionStorage.setItem('rx_auth', PASSPHRASE);
+        gaterr.textContent = '';
+        unlock();
+      } else {
+        gaterr.textContent = 'Incorrect passphrase.';
+        pw.value = '';
+      }
+    }
+  });
+
+  function scale() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const s = Math.min(vw / 1920, vh / 1080);
+    const ox = (vw - 1920 * s) / 2;
+    const oy = (vh - 1080 * s) / 2;
+    canvas.style.transform = `translate(${ox}px,${oy}px) scale(${s})`;
+  }
+  window.addEventListener('resize', scale);
+
+  function restartAnimations(section) {
+    // Clone and replace to restart CSS animations
+    const clone = section.cloneNode(true);
+    section.parentNode.replaceChild(clone, section);
+    sections[current] = clone;
+    clone.classList.add('active');
+  }
+
+  function showSlide(n) {
+    sections.forEach((s, i) => {
+      s.classList.remove('active');
+    });
+    current = ((n % TOTAL) + TOTAL) % TOTAL;
+    const target = sections[current];
+    // Restart animations by replacing with clone
+    const clone = target.cloneNode(true);
+    target.parentNode.replaceChild(clone, sections[current]);
+    sections[current] = clone;
+    clone.classList.add('active');
+    counter.textContent = `${current + 1} / ${TOTAL}`;
+  }
+
+  document.getElementById('btn-next').addEventListener('click', () => showSlide(current + 1));
+  document.getElementById('btn-prev').addEventListener('click', () => showSlide(current - 1));
+
+  document.addEventListener('keydown', e => {
+    if (gate.style.display !== 'none') return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault(); showSlide(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault(); showSlide(current - 1);
+    }
+  });
+
+  // Click on right half = next, left half = prev
+  stage.addEventListener('click', e => {
+    const half = window.innerWidth / 2;
+    if (e.clientX > half) showSlide(current + 1);
+    else showSlide(current - 1);
+  });
+
+  // Touch swipe
+  let touchX = null;
+  stage.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, {passive: true});
+  stage.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 40) { dx < 0 ? showSlide(current + 1) : showSlide(current - 1); }
+    touchX = null;
+  });
+
+  checkAuth();
+})();
+</script>
+</body>
+</html>
