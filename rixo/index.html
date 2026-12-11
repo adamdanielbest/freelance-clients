@@ -28,6 +28,12 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#111;overflow:hid
 #gate input::placeholder{color:rgba(253,252,247,.4);}
 #gate input:focus{border-color:rgba(253,252,247,.8);}
 #gate .err{color:#C9D6C2;font-size:16px;font-family:'DM Sans',Arial,sans-serif;min-height:20px;}
+#gate button{
+  background:#FDFCF7;border:none;color:#1F1C1D;cursor:pointer;
+  padding:14px 20px;font-family:'DM Sans',Arial,sans-serif;font-size:18px;
+  font-weight:600;width:280px;letter-spacing:.05em;border-radius:0;
+}
+#gate button:hover{background:#F0ECE3;}
 
 /* Stage: fills the viewport, letterboxes the canvas */
 #stage{
@@ -248,7 +254,8 @@ section:not(.green):not(.plum) table{background:var(--white);}
 <!-- Password gate -->
 <div id="gate">
   <img src="assets/262acf2b245add0e3352485210c3a7f0.svg" alt="RIXO">
-  <input type="password" id="pw" placeholder="Passphrase" autocomplete="off" autocapitalize="off">
+  <input type="password" id="pw" placeholder="Enter passphrase" autocomplete="off" autocapitalize="off">
+  <button id="gate-submit" type="button">Enter</button>
   <span class="err" id="gaterr"></span>
 </div>
 
@@ -753,18 +760,21 @@ section:not(.green):not(.plum) table{background:var(--white);}
     showSlide(0);
   }
 
-  pw.addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      if (pw.value === PASSPHRASE) {
-        sessionStorage.setItem('rx_auth', PASSPHRASE);
-        gaterr.textContent = '';
-        unlock();
-      } else {
-        gaterr.textContent = 'Incorrect passphrase.';
-        pw.value = '';
-      }
+  function tryUnlock() {
+    if (pw.value === PASSPHRASE) {
+      sessionStorage.setItem('rx_auth', PASSPHRASE);
+      gaterr.textContent = '';
+      unlock();
+    } else {
+      gaterr.textContent = 'Incorrect passphrase.';
+      pw.value = '';
     }
+  }
+
+  pw.addEventListener('keydown', e => {
+    if (e.key === 'Enter') tryUnlock();
   });
+  document.getElementById('gate-submit').addEventListener('click', tryUnlock);
 
   function scale() {
     const vw = window.innerWidth, vh = window.innerHeight;
